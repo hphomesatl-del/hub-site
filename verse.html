@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Bible Verse</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            padding: 40px;
+            max-width: 600px;
+            text-align: center;
+        }
+        h1 {
+            color: #667eea;
+            margin: 0 0 30px 0;
+            font-size: 24px;
+        }
+        .verse-text {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #333;
+            margin: 20px 0;
+            font-style: italic;
+        }
+        .verse-ref {
+            color: #764ba2;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        .button-group {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #764ba2;
+        }
+        .back-btn {
+            background: #999;
+        }
+        .back-btn:hover {
+            background: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📖 Random Bible Verse</h1>
+        <div class="verse-text" id="verseText">Loading...</div>
+        <div class="verse-ref" id="verseRef"></div>
+        <div class="button-group">
+            <button onclick="location.reload()">Get Another Verse</button>
+            <button class="back-btn" onclick="window.location.href='/'">← Back to Hub</button>
+        </div>
+    </div>
+
+    <script>
+        // Top 100 most searched/popular Bible verses (NIV)
+        const verses = [
+            { text: "Love is patient, love is kind. It does not envy, it does not boast, it is not proud.", ref: "1 Corinthians 13:4" },
+            { text: "For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.", ref: "John 3:16" },
+            { text: "I can do all this through him who gives me strength.", ref: "Philippians 4:13" },
+            { text: "Trust in the Lord with all your heart and lean not on your own understanding; in all your ways submit to him, and he will make your paths straight.", ref: "Proverbs 3:5-6" },
+            { text: "For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future.", ref: "Jeremiah 29:11" },
+            { text: "And we know that in all things God works for the good of those who love him, who have been called according to his purpose.", ref: "Romans 8:28" },
+            { text: "Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your requests to God. And the peace of God, which transcends all understanding, will guard your hearts and your minds in Christ Jesus.", ref: "Philippians 4:6-7" },
+            { text: "The Lord is my shepherd, I lack nothing.", ref: "Psalm 23:1" },
+            { text: "Jesus answered, 'I am the way and the truth and the life. No one comes to the Father except through me.'", ref: "John 14:6" },
+            { text: "If you declare with your mouth, 'Jesus is Lord,' and believe in your heart that God raised him from the dead, you will be saved.", ref: "Romans 10:9" },
+            { text: "Therefore, if anyone is in Christ, the new creation has come: The old has gone, the new is here!", ref: "2 Corinthians 5:17" },
+            { text: "Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.", ref: "Joshua 1:9" },
+            { text: "Cast all your anxiety on him because he cares for you.", ref: "1 Peter 5:7" },
+            { text: "So do not fear, for I am with you; do not be dismayed, for I am your God. I will strengthen you and help you; I will uphold you with my righteous right hand.", ref: "Isaiah 41:10" },
+            { text: "The Lord bless you and keep you; the Lord make his face shine on you and be gracious to you; the Lord turn his face toward you and give you peace.", ref: "Numbers 6:24-26" },
+            { text: "But blessed is the one who trusts in the Lord, whose confidence is in him.", ref: "Jeremiah 17:7" },
+            { text: "Rejoice always, pray continually, give thanks in all circumstances; for this is God's will for you in Christ Jesus.", ref: "1 Thessalonians 5:16-18" },
+            { text: "Therefore I tell you, whatever you ask for in prayer, believe that you have received it, and it will be yours.", ref: "Mark 11:24" },
+            { text: "But those who hope in the Lord will renew their strength. They will soar on wings like eagles; they will run and not grow weary, they will walk and not be faint.", ref: "Isaiah 40:31" },
+            { text: "For the wages of sin is death, but the gift of God is eternal life in Christ Jesus our Lord.", ref: "Romans 6:23" },
+            { text: "Therefore go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit, and teaching them to obey everything I have commanded you.", ref: "Matthew 28:19-20" },
+            { text: "Commit to the Lord whatever you do, and he will establish your plans.", ref: "Proverbs 16:3" },
+            { text: "Let the morning bring me word of your unfailing love, for I have put my trust in you. Show me the way I should go, for to you I entrust my life.", ref: "Psalm 143:8" },
+            { text: "Whatever you do, work at it with all your heart, as working for the Lord, not for human masters, since you know that you will receive an inheritance from the Lord as a reward. It is the Lord Christ you are serving.", ref: "Colossians 3:23-24" },
+            { text: "May the God of hope fill you with all joy and peace as you trust in him, so that you may overflow with hope by the power of the Holy Spirit.", ref: "Romans 15:13" },
+            { text: "The Lord himself goes before you and will be with you; he will never leave you nor forsake you. Do not be afraid; do not be discouraged.", ref: "Deuteronomy 31:8" },
+            { text: "For we live by faith, not by sight.", ref: "2 Corinthians 5:7" },
+            { text: "But seek first his kingdom and his righteousness, and all these things will be given to you as well.", ref: "Matthew 6:33" },
+            { text: "I have told you all this, so that you may have peace in me. Here on earth you will have many trials and sorrows. But take heart, because I have overcome the world.", ref: "John 16:33" },
+            { text: "The Lord will keep you from all harm—he will watch over your life; the Lord will watch over your coming and going both now and forevermore.", ref: "Psalm 121:7-8" },
+            { text: "In my distress I called to the Lord, and he answered me.", ref: "Psalm 120:1" },
+            { text: "Let love and faithfulness never leave you; bind them around your neck, write them on the tablet of your heart. Then you will win favor and a good name in the sight of God and man.", ref: "Proverbs 3:3-4" },
+            { text: "Jesus said to her, 'I am the resurrection and the life. The one who believes in me will live, even though they die; and whoever lives by believing in me will never die. Do you believe this?'", ref: "John 11:25-26" },
+            { text: "My grace is sufficient for you, for my power is made perfect in weakness.", ref: "2 Corinthians 12:9" },
+            { text: "Therefore each of you must put off falsehood and speak truthfully to your neighbor, for we are all members of one body.", ref: "Ephesians 4:25" },
+            { text: "Do everything in love.", ref: "1 Corinthians 16:14" },
+            { text: "Be completely humble and gentle; be patient, bearing with one another in love.", ref: "Ephesians 4:2" },
+            { text: "These commandments that I give you today are to be on your hearts. Impress them on your children. Talk about them when you sit at home and when you walk along the road, when you lie down and when you get up.", ref: "Deuteronomy 6:6-7" },
+            { text: "I pray that out of his glorious riches he may strengthen you with power through his Spirit in your inner being, so that Christ may dwell in your hearts through faith.", ref: "Ephesians 3:16-17" },
+            { text: "That is why, for Christ's sake, I delight in weaknesses, in insults, in hardships, in persecutions, in difficulties. For when I am weak, then I am strong.", ref: "2 Corinthians 12:10" },
+            { text: "Blessed are those who mourn, for they will be comforted.", ref: "Matthew 5:4" },
+            { text: "Blessed are the merciful, for they will be shown mercy.", ref: "Matthew 5:7" },
+            { text: "Blessed are the peacemakers, for they will be called children of God.", ref: "Matthew 5:9" },
+            { text: "Blessed are those who are persecuted because of righteousness, for theirs is the kingdom of heaven.", ref: "Matthew 5:10" },
+            { text: "Blessed are you when people insult you, persecute you and falsely say all kinds of evil against you because of me. Rejoice and be glad, because great is your reward in heaven.", ref: "Matthew 5:11-12" },
+            { text: "This is my command: Love each other.", ref: "John 15:17" },
+            { text: "Now that you have purified yourselves by obeying the truth so that you have sincere love for each other, love one another deeply, from the heart.", ref: "1 Peter 1:22" },
+            { text: "You, my brothers and sisters, were called to be free. But do not use your freedom to indulge the flesh; rather, serve one another humbly in love.", ref: "Galatians 5:13" },
+            { text: "If we claim to have fellowship with him and yet walk in the darkness, we lie and do not live out the truth.", ref: "1 John 1:6" },
+            { text: "But if we walk in the light, as he is in the light, we have fellowship with one another, and the blood of Jesus, his Son, purifies us from all sin.", ref: "1 John 1:7" },
+            { text: "If you believe, you will receive whatever you ask for in prayer.", ref: "Matthew 21:22" },
+            { text: "Praise be to the God and Father of our Lord Jesus Christ, the Father of compassion and the God of all comfort, who comforts us in all our troubles.", ref: "2 Corinthians 1:3-4" },
+            { text: "The Son of Man came not to be served, but to serve, and to give his life as a ransom for many.", ref: "Matthew 20:28" },
+            { text: "Jesus replied: 'Love the Lord your God with all your heart and with all your soul and with all your mind.' This is the first and greatest commandment. And the second is like it: 'Love your neighbor as yourself.'", ref: "Matthew 22:37-39" },
+            { text: "The greatest among you will be your servant. For those who exalt themselves will be humbled, and those who humble themselves will be exalted.", ref: "Matthew 23:11-12" },
+            { text: "Very truly I tell you, unless a kernel of wheat falls to the ground and dies, it remains only a single seed. But if it dies, it produces many seeds.", ref: "John 12:24" },
+            { text: "Peace I leave with you; my peace I give you. I do not give to you as the world gives. Do not let your hearts be troubled and do not be afraid.", ref: "John 14:27" },
+            { text: "No one has ever seen God; but if we love one another, God lives in us and his love is made complete in us.", ref: "1 John 4:12" },
+            { text: "This is love: not that we loved God, but that he loved us and sent his Son as an atoning sacrifice for our sins.", ref: "1 John 4:10" },
+            { text: "And so we know and rely on the love God has for us. God is love. Whoever lives in love lives in God, and God in them.", ref: "1 John 4:16" },
+            { text: "There is no fear in love. But perfect love drives out fear, because fear has to do with punishment.", ref: "1 John 4:18" },
+            { text: "We love because he first loved us.", ref: "1 John 4:19" },
+            { text: "Whoever claims to love God yet hates a brother or sister is a liar. For whoever does not love their brother and sister, whom they have seen, cannot love God, whom they have not seen.", ref: "1 John 4:20" },
+            { text: "Dear friends, let us love one another, for love comes from God. Everyone who loves has been born of God and knows God.", ref: "1 John 4:7" },
+            { text: "Do you not know that your bodies are temples of the Holy Spirit, who is in you, whom you have received from God? You are not your own; you were bought at a price. Therefore honor God with your bodies.", ref: "1 Corinthians 6:19-20" },
+            { text: "Therefore, my dear brothers and sisters, stand firm. Let nothing move you. Always give yourselves fully to the work of the Lord, because you know that your labor in the Lord is not in vain.", ref: "1 Corinthians 15:58" },
+            { text: "For now we see only a reflection as in a mirror; then we shall see face to face. Now I know in part; then I shall know fully, even as I am fully known.", ref: "1 Corinthians 13:12" },
+            { text: "And now these three remain: faith, hope and love. But the greatest of these is love.", ref: "1 Corinthians 13:13" },
+            { text: "Be on your guard; stand firm in the faith; be courageous; be strong. Do everything in love.", ref: "1 Corinthians 16:13-14" },
+            { text: "I came that they may have life, and have it to the full.", ref: "John 10:10" },
+            { text: "Then Jesus told his disciples, 'If anyone would come after me, let him deny himself and take up his cross and follow me.'", ref: "Matthew 16:24" },
+            { text: "When Jesus saw her weeping, and the Jews who had come along with her also weeping, he was deeply moved in spirit and troubled. 'Where have you laid him?' he asked. 'Come and see, Lord,' they replied. Jesus wept.", ref: "John 11:33-35" },
+            { text: "Jesus said, 'Let the little children come to me, and do not hinder them, for the kingdom of heaven belongs to such as these.'", ref: "Matthew 19:14" },
+            { text: "Be merciful to those who doubt; save others by snatching them from the fire; to others show mercy, mixed with fear—hating even the clothing stained by corrupted flesh.", ref: "Jude 1:22-23" },
+            { text: "It is more blessed to give than to receive.", ref: "Acts 20:35" },
+            { text: "That is why I am suffering as I am. Yet this is no cause for shame, because I know whom I have believed, and am convinced that he is able to guard what I have entrusted to him until that day.", ref: "2 Timothy 1:12" },
+            { text: "Therefore, as God's chosen people, holy and dearly loved, clothe yourselves with compassion, kindness, humility, gentleness and patience.", ref: "Colossians 3:12" },
+            { text: "Let your light shine before others, that they may see your good deeds and glorify your Father in heaven.", ref: "Matthew 5:16" },
+            { text: "Ask and it will be given to you; seek and you will find; knock and the door will be opened to you.", ref: "Matthew 7:7" },
+            { text: "Do to others what you would have them do to you, for this sums up the Law and the Prophets.", ref: "Matthew 7:12" },
+            { text: "No temptation has overtaken you except what is common to mankind. And God is faithful; he will not let you be tempted beyond what you can bear. But when you are tempted, he will also provide a way out so that you can endure it.", ref: "1 Corinthians 10:13" },
+            { text: "Finally, brothers and sisters, whatever is true, whatever is noble, whatever is right, whatever is pure, whatever is lovely, whatever is admirable—if anything is excellent or praiseworthy—think about such things.", ref: "Philippians 4:8" },
+            { text: "Come to me, all you who are weary and burdened, and I will give you rest. Take my yoke upon you and learn from me, for I am gentle and humble in heart, and you will find rest for your souls. For my yoke is easy and my burden is light.", ref: "Matthew 11:28-30" },
+            { text: "Do not be conformed to this world, but be transformed by the renewal of your mind, that by testing you may discern what is the will of God, what is good and acceptable and perfect.", ref: "Romans 12:2" },
+            { text: "For God has not given us a spirit of fear, but of power, and of love, and of a sound mind.", ref: "2 Timothy 1:7" },
+            { text: "Therefore, since we are surrounded by such a great cloud of witnesses, let us throw off everything that hinders and the sin that so easily entangles. And let us run with perseverance the race marked out for us.", ref: "Hebrews 12:1" },
+            { text: "Looking to Jesus, the pioneer and perfecter of faith. For the joy set before him he endured the cross, scorning its shame, and sat down at the right hand of the throne of God.", ref: "Hebrews 12:2" }
+        ];
+
+        // Get random verse
+        function displayRandomVerse() {
+            const randomIndex = Math.floor(Math.random() * verses.length);
+            const verse = verses[randomIndex];
+            document.getElementById('verseText').textContent = verse.text;
+            document.getElementById('verseRef').textContent = verse.ref;
+        }
+
+        // Display a verse when page loads
+        displayRandomVerse();
+    </script>
+</body>
+</html>

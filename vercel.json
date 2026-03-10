@@ -1,0 +1,8 @@
+{
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "rewrites": [
+    { "source": "/verse", "destination": "/verse.html" },
+    { "source": "/", "destination": "/index.html" }
+  ]
+}
